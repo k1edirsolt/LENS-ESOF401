@@ -32,7 +32,8 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD first}
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /boards/lens.json
     volumes:
-      - ./grafana:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
       - ./boards:/boards:ro
     depends_on: [prometheus, loki]
 volumes:
