@@ -1,0 +1,50 @@
+name: LENS · Rustam Amaliev
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          echo "GRAFANA_PASSWORD=$(openssl rand -hex 20)" >> "$GITHUB_ENV"
+          python -m pip install -r requirements.txt httpx==0.28.1
+          python -m compileall -q app.py demo.py
+      - name: Test
+        run: python -m unittest -v
+      - name: Package
+        run: |
+          docker compose config -q
+          docker compose build app
+      - name: Deploy temporary stack
+        run: |
+          docker compose up -d --wait --wait-timeout 120
+          docker compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
+          curl -fsS http://localhost:8000/health
+      - name: Exercise and verify metrics and logs
+        run: |
+          docker compose exec -T app python demo.py
+          python verify.py
+      - name: Capture dashboard and filtered logs
+        run: |
+          pip install playwright==1.51.0
+          python -m playwright install chromium --only-shell
+          python capture.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LENS-evidence
+          path: evidence/
+      - name: Diagnostics
+        if: failure()
+        run: docker compose logs --tail=40 app prometheus alloy loki grafana
+      - name: Stop temporary stack
+        if: always()
+        run: docker compose down

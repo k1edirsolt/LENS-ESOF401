@@ -1,0 +1,15 @@
+local.file_match "lens" {
+  path_targets = [{"__path__" = "/logs/events.log", "job" = "lens"}]
+  sync_period = "2s"
+}
+
+loki.source.file "events" {
+  targets    = local.file_match.lens.targets
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

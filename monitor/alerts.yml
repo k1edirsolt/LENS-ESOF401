@@ -1,0 +1,9 @@
+groups:
+  - name: availability
+    rules:
+      - alert: LensScrapeFailed
+        expr: up{job="lens"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: LENS metrics unavailable for 30 seconds
