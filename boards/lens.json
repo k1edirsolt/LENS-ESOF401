@@ -162,7 +162,7 @@
     },
     {
       "id": 5,
-      "title": "Error events · Loki",
+      "title": "Loki · {job=\"lens\"} | json | level=\"error\"",
       "type": "logs",
       "datasource": {
         "type": "loki",
@@ -178,6 +178,39 @@
         {
           "refId": "A",
           "expr": "{job=\"lens\"} | json | level=\"error\"",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "wrapLogMessage": true,
+        "showTime": true
+      }
+    },
+    {
+      "id": 6,
+      "title": "Loki · {job=\"lens\"} |= \"vision\"",
+      "type": "logs",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"lens\"} |= \"vision\"",
           "datasource": {
             "type": "loki",
             "uid": "logs"
