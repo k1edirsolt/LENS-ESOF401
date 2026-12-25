@@ -47,7 +47,7 @@ Actions runs on push or manual dispatch. The runner builds the image, launches C
 For local tests without installing Python packages on the host run
 
 ```sh
-docker compose run --rm --user 0 -v "./test_app.py:/srv/test_app.py:ro" app sh -c "pip install httpx==0.28.1 && python -m unittest -v"
+docker run --rm --user 0 -v "./test_app.py:/srv/test_app.py:ro" lens:local sh -c "pip install httpx==0.28.1 && python -m unittest -v"
 ```
 
 GET /health checks the service and HTML file. Browser model readiness is independent. POST /api/events accepts launch, ready, sample, model_error and camera_error. Optional duration_ms is an integer from 0 to 60000. The browser samples at most one detection batch every five seconds. The source label is self-reported. Unknown fields are rejected. The API is intended for a local lab.
